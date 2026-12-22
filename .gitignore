@@ -1,0 +1,30 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+compose.yaml
+compose.manager-test.yaml
+compose.manager-test.yaml.bak
+compose.yaml.before-*
+wazuh/dashboard/wazuh.yml
+wazuh/indexer/internal_users.yml
+
+# Certificates and private keys
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local exports and temporary data
+evidence/workflow-exports/n8n-workflows-all.json
+*.log
+
+# Historical local backups
+*.before-*
+*.bak
+manager-test/

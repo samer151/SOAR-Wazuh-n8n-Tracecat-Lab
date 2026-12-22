@@ -1,0 +1,931 @@
+{
+  "updatedAt": "2026-12-19T20:32:52.979Z",
+  "createdAt": "2026-12-19T17:03:42.803Z",
+  "id": "sNXW4p4qcWIWheas",
+  "name": "SOAR-WF02-Automated-Incident-Enrichment",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "incident-enrichment",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a0f1582d-c874-4b97-8559-f5c18941d460",
+      "name": "Webhook",
+      "webhookId": "8c5c933f-ccf6-45cb-bf00-c118cb0522a9"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "97065631-e072-45cf-9523-5b1fd24d5510",
+              "name": "incident_id",
+              "value": "={{$json.body.incident_key}}",
+              "type": "string"
+            },
+            {
+              "id": "23054038-ee95-4369-af7d-aedc3e863619",
+              "name": "severity",
+              "value": "={{ Number($json.body.severity) }}",
+              "type": "number"
+            },
+            {
+              "id": "0f3da056-bf5a-427e-b3f5-3f0f0f49e1b3",
+              "name": "agent_name",
+              "value": "={{$json.body.agent_name}}",
+              "type": "string"
+            },
+            {
+              "id": "f5891140-4cd0-4fb9-b97e-ff406b373612",
+              "name": "description",
+              "value": "={{$json.body.description}}",
+              "type": "string"
+            },
+            {
+              "id": "aa6064b3-2d3e-4561-a8ff-201927de117c",
+              "name": "source_ip",
+              "value": "={{$json.body.source_ip || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "48fb984f-b2da-419b-8034-4d02b1b6c17c",
+              "name": "file_hash",
+              "value": "={{$json.body.file_hash || \"\"}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "cc637cbc-cd91-447d-a49e-73af7f8b5735",
+      "name": "Extract Indicators"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "da5ee7c6-0cd9-45ea-82bb-03b57a9a6b45",
+              "leftValue": "={{$json.source_ip}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "571abd71-e546-4029-a468-e45d3fd00a92",
+              "leftValue": "={{$json.file_hash}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        80
+      ],
+      "id": "1bda4b6e-7570-4bc0-8612-dfaf6bbdaeec",
+      "name": "Indicator Available?"
+    },
+    {
+      "parameters": {
+        "url": "=https://otx.alienvault.com/api/v1/indicators/IPv4/{{$json.source_ip}}/general",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": []
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text",
+              "outputPropertyName": "otx_response"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        848,
+        -64
+      ],
+      "id": "2bd719b2-b538-4af3-8249-b714cf50ba47",
+      "name": "OTX Threat Intelligence Lookup",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "HjCcmQoHizjUOgCt",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "46628b74-0169-44b6-8bb8-ab949696cbd3",
+              "leftValue": "={{$json.file_hash}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        784,
+        224
+      ],
+      "id": "0dfdc7d1-56e7-4e3e-83b8-020e846e2928",
+      "name": "Hash Available?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "46628b74-0169-44b6-8bb8-ab949696cbd3",
+              "leftValue": "={{$json.source_ip}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        640,
+        -176
+      ],
+      "id": "8ee0903c-1963-4477-bffb-6fda3fcd0250",
+      "name": "IP Available?"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.virustotal.com/api/v3/files/{{$json.file_hash}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": []
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "sendCredentialsOnCrossOriginRedirect": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        992,
+        576
+      ],
+      "id": "f1b5e418-fa14-444c-9442-a9ff4235229a",
+      "name": "VirusTotal Hash Lookup",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3GUoBNtbX08VijA1",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ff38d2c2-357e-41a3-a3d3-e86b5fa9da04",
+              "name": "vt_hash",
+              "value": "={{ $json.data?.id || $json.error?.message?.match(/[a-f0-9]{64}/i)?.[0] || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "afcda252-e327-453d-9365-12f914f7d650",
+              "name": "vt_malicious",
+              "value": "={{ $json.data?.attributes?.last_analysis_stats?.malicious ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "05f61b75-6d4e-498d-b356-c9517831809c",
+              "name": "vt_suspicious",
+              "value": "={{ $json.data?.attributes?.last_analysis_stats?.suspicious ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "f3747508-d62d-45a1-8dfd-585f0bb9d666",
+              "name": "vt_harmless",
+              "value": "={{ $json.data?.attributes?.last_analysis_stats?.harmless ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "321ac8cd-3ea8-46ad-844f-ffde0ac22dec",
+              "name": "vt_status",
+              "value": "={{ $json.data?.attributes ? \"SUCCESS\" : $json.error?.code === \"NotFoundError\" ? \"NOT_FOUND\" : \"LOOKUP_FAILED\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1152,
+        48
+      ],
+      "id": "4dd23ed2-e66f-42dd-9c3f-3239d25bb28c",
+      "name": "Normalize VirusTotal Result"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd179598-6587-467f-812c-8f7adade94ad",
+              "name": "otx_indicator",
+              "value": "={{ JSON.parse($json.otx_response).indicator }}",
+              "type": "string"
+            },
+            {
+              "id": "4229b7b8-577c-4010-aae2-3c4f0e93595e",
+              "name": "otx_reputation",
+              "value": "={{ JSON.parse($json.otx_response).reputation }}",
+              "type": "number"
+            },
+            {
+              "id": "7a51eb83-4717-44e3-bf3f-e1435bb2a3d1",
+              "name": "otx_pulse_count",
+              "value": "={{ JSON.parse($json.otx_response).pulse_info.count }}",
+              "type": "number"
+            },
+            {
+              "id": "97d9bd66-6580-4416-9c93-0b943b6b6e31",
+              "name": "otx_status",
+              "value": "={{ $json.statusCode === 200 ? \"SUCCESS\" : \"LOOKUP_FAILED\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1168,
+        -144
+      ],
+      "id": "2d20e560-8fc0-4706-bd95-7176f6ac67eb",
+      "name": "Normalize OTX Result"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd179598-6587-467f-812c-8f7adade94ad",
+              "name": "enrichment_status",
+              "value": "=NO_INDICATOR_FOUND",
+              "type": "string"
+            },
+            {
+              "id": "4229b7b8-577c-4010-aae2-3c4f0e93595e",
+              "name": "enrichment_provider",
+              "value": "NONE",
+              "type": "string"
+            },
+            {
+              "id": "7a51eb83-4717-44e3-bf3f-e1435bb2a3d1",
+              "name": "threat_intelligence_checked",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "97d9bd66-6580-4416-9c93-0b943b6b6e31",
+              "name": "requires_manual_review",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1200,
+        -336
+      ],
+      "id": "af56175d-8b3b-4bb5-bf4e-7f85773d5119",
+      "name": "No Indicator Found"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1456,
+        -144
+      ],
+      "id": "b9b1ca3c-b07d-470b-bb19-4904ef735001",
+      "name": "Merge Enrichment Results"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cae511e0-a0d8-4d41-bf95-184c0e88aa56",
+              "name": "enrichment_status",
+              "value": "={{ $json.otx_status || $json.vt_status || \"NO_INDICATOR_FOUND\" }}",
+              "type": "string"
+            },
+            {
+              "id": "10993da9-077b-4186-8eb3-6be8068b2f97",
+              "name": "threat_score",
+              "value": "={{ ($json.vt_malicious || 0) + ($json.vt_suspicious || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "49225208-57c2-4dc0-817b-6a0dad4c2e82",
+              "name": "threat_detected",
+              "value": "={{ ($json.vt_malicious || 0) > 0 || ($json.vt_suspicious || 0) > 0 || ($json.otx_pulse_count || 0) > 0 }}",
+              "type": "boolean"
+            },
+            {
+              "id": "39aa8f86-5366-41f3-b045-7196b234cd4f",
+              "name": "enrichment_provider",
+              "value": "={{ $json.vt_status ? \"VirusTotal\" : $json.otx_status ? \"OTX\" : \"NONE\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1680,
+        -128
+      ],
+      "id": "d398b26d-547d-4e6d-97b7-3e139f7bb3ae",
+      "name": "Merge Enrichment Results1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "53ad3d0b-75cc-404b-b50f-0bfba784bf17",
+              "leftValue": "={{$json.threat_detected}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1904,
+        -128
+      ],
+      "id": "525872e7-0abf-4250-80fe-35b3805360b6",
+      "name": "Threat Indicators Found?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "95405f08-382d-469a-ac83-3283e3a7eb03",
+              "name": "incident_status",
+              "value": "ENRICHED_THREAT_FOUND",
+              "type": "string"
+            },
+            {
+              "id": "18cf676e-ee68-423a-a9dd-840792b18866",
+              "name": "priority",
+              "value": "HIGH",
+              "type": "string"
+            },
+            {
+              "id": "80685622-caa7-4e99-a23f-16dbb2d8a3dc",
+              "name": "requires_human_review",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "bf070fec-2320-42ba-b5b6-129dbdc4319c",
+              "name": "response_action",
+              "value": "PENDING_ANALYST_REVIEW",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2128,
+        -224
+      ],
+      "id": "52686494-5a59-4620-953a-06baf78584e3",
+      "name": "Prepare Enriched Incident"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "65f3b60b-0859-46d6-ab2f-b885b95a770b",
+              "name": "incident_status",
+              "value": "ENRICHMENT_COMPLETED_NO_DETECTION",
+              "type": "string"
+            },
+            {
+              "id": "033b13bb-5eca-4fc4-969c-7b07d31a305b",
+              "name": "=priority",
+              "value": "={{ Number($json.severity) >= 12 ? \"CRITICAL\" : Number($json.severity) >= 10 ? \"HIGH\" : \"NORMAL\" }}",
+              "type": "string"
+            },
+            {
+              "id": "ef8ac4ae-742c-441d-9158-33412e7b3ec9",
+              "name": "=requires_human_review",
+              "value": "={{ Number($json.severity) >= 10 || $json.threat_detected === true }}",
+              "type": "boolean"
+            },
+            {
+              "id": "79e0f36c-662b-482b-8c12-53bde6bdd404",
+              "name": "=response_action",
+              "value": "={{ Number($json.severity) >= 10 || $json.threat_detected === true ? \"PENDING_ANALYST_REVIEW\" : \"NO_ACTION_REQUIRED\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2128,
+        -32
+      ],
+      "id": "75a4ce14-dfb5-498b-a5cc-c028706f1b6b",
+      "name": "Prepare No-Threat-Data Incident"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        2336,
+        -144
+      ],
+      "id": "36b2c7dc-ec3a-414e-bd03-52d9981851fa",
+      "name": "Merge Incident Outcomes"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        656,
+        -400
+      ],
+      "id": "53cbe918-b409-4c7b-9b43-cbacf4a43b5b",
+      "name": "Restore Incident Context"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        992,
+        352
+      ],
+      "id": "a56fd537-84e7-4803-a415-969ce110adab",
+      "name": "Restore VT Incident Context"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/incident-response",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "incident_id",
+              "value": "={{$json.incident_id || $json.incident_key || ''}}"
+            },
+            {
+              "name": "severity",
+              "value": "={{Number($json.severity || 0)}}"
+            },
+            {
+              "name": "priority",
+              "value": "={{Number($json.severity) >= 12 ? 'CRITICAL' : Number($json.severity) >= 10 ? 'HIGH' : 'NORMAL'}}"
+            },
+            {
+              "name": "agent_name",
+              "value": "={{$json.agent_name || 'unknown'}}"
+            },
+            {
+              "name": "enrichment_status",
+              "value": "={{$json.enrichment_status || 'UNKNOWN'}}"
+            },
+            {
+              "name": "requires_human_review",
+              "value": "={{$json.requires_human_review === true || Number($json.severity) >= 10}}"
+            },
+            {
+              "name": "response_action",
+              "value": "PENDING_ANALYST_REVIEW"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2560,
+        -144
+      ],
+      "id": "118c21d7-a36a-4363-b036-35ec67e8e78b",
+      "name": "Send Incident to WF03"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Indicators",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Indicators": {
+      "main": [
+        [
+          {
+            "node": "Indicator Available?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Restore Incident Context",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Restore VT Incident Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Indicator Available?": {
+      "main": [
+        [
+          {
+            "node": "IP Available?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Indicator Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OTX Threat Intelligence Lookup": {
+      "main": [
+        [
+          {
+            "node": "Restore Incident Context",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Hash Available?": {
+      "main": [
+        [
+          {
+            "node": "VirusTotal Hash Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Indicator Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IP Available?": {
+      "main": [
+        [
+          {
+            "node": "OTX Threat Intelligence Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hash Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VirusTotal Hash Lookup": {
+      "main": [
+        [
+          {
+            "node": "Restore VT Incident Context",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "No Indicator Found": {
+      "main": [
+        [
+          {
+            "node": "Merge Enrichment Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize OTX Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Enrichment Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Normalize VirusTotal Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Enrichment Results",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Enrichment Results": {
+      "main": [
+        [
+          {
+            "node": "Merge Enrichment Results1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Enrichment Results1": {
+      "main": [
+        [
+          {
+            "node": "Threat Indicators Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Threat Indicators Found?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Enriched Incident",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare No-Threat-Data Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Enriched Incident": {
+      "main": [
+        [
+          {
+            "node": "Merge Incident Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare No-Threat-Data Incident": {
+      "main": [
+        [
+          {
+            "node": "Merge Incident Outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Restore Incident Context": {
+      "main": [
+        [
+          {
+            "node": "Normalize OTX Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore VT Incident Context": {
+      "main": [
+        [
+          {
+            "node": "Normalize VirusTotal Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Incident Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Send Incident to WF03",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "b6c42fab-964a-4fd3-a866-773f90097517",
+  "activeVersionId": "b6c42fab-964a-4fd3-a866-773f90097517",
+  "versionCounter": 286,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-19T17:03:42.815Z",
+      "createdAt": "2026-12-19T17:03:42.815Z",
+      "role": "workflow:owner",
+      "workflowId": "sNXW4p4qcWIWheas",
+      "projectId": "6VBSfq1YvozOZfk1",
+      "project": {
+        "updatedAt": "2026-12-18T10:17:20.801Z",
+        "createdAt": "2026-12-18T10:14:31.007Z",
+        "id": "6VBSfq1YvozOZfk1",
+        "name": "Samer Nasser <samer.nasser@polytechnicien.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "85133c8c-444d-4948-9e63-9b629fc2f9e8"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version b6c42fab",
+    "description": ""
+  }
+}

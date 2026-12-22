@@ -1,0 +1,658 @@
+{
+  "updatedAt": "2026-12-19T21:00:43.325Z",
+  "createdAt": "2026-12-19T19:32:40.817Z",
+  "id": "PqnOvfHJ4r5wuz8t",
+  "name": "WF03 — Incident response and approval",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "incident-response",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b68117cf-230a-4d75-a87f-be71f153aaff",
+      "name": "Webhook",
+      "webhookId": "9770b116-856c-47ad-8154-1a0b34a03aed"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cceb1743-d30c-416a-9ef7-ad6b6788958a",
+              "name": "incident_id",
+              "value": "={{$json.body.incident_id || $json.body.incident_key || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "e80c0457-c110-4bbc-a0a0-4537a30d8404",
+              "name": "severity",
+              "value": "={{Number($json.body.severity)}}",
+              "type": "number"
+            },
+            {
+              "id": "604a030a-be56-4f89-8df5-64c286eb484e",
+              "name": "priority",
+              "value": "={{$json.body.priority || \"UNCLASSIFIED\"}}",
+              "type": "string"
+            },
+            {
+              "id": "6c7cd79a-eeed-4564-b4b9-98e702bd9bd5",
+              "name": "agent_name",
+              "value": "={{$json.body.agent_name || \"unknown\"}}",
+              "type": "string"
+            },
+            {
+              "id": "b20c0d22-ead8-40b7-9d33-256cb486f6cf",
+              "name": "enrichment_status",
+              "value": "={{$json.body.enrichment_status || \"UNKNOWN\"}}",
+              "type": "string"
+            },
+            {
+              "id": "5932dbb9-7f58-49f1-9411-1e239f775190",
+              "name": "requires_human_review",
+              "value": "={{$json.body.requires_human_review === true}}",
+              "type": "boolean"
+            },
+            {
+              "id": "1eb80141-7b56-40e0-80b9-22dc97c724c9",
+              "name": "response_action",
+              "value": "={{$json.body.response_action || \"PENDING_ANALYST_REVIEW\"}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3ce3367a-607f-4c7c-9b6c-df2b319bbde8",
+      "name": "Normalize Incident"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cceb1743-d30c-416a-9ef7-ad6b6788958a",
+              "name": "response_priority",
+              "value": "={{Number($json.severity) >= 12 ? \"CRITICAL\" : Number($json.severity) >= 8 ? \"HIGH\" : Number($json.severity) >= 4 ? \"MEDIUM\" : \"LOW\"}}",
+              "type": "string"
+            },
+            {
+              "id": "e80c0457-c110-4bbc-a0a0-4537a30d8404",
+              "name": "approval_required",
+              "value": "={{$json.requires_human_review === true || Number($json.severity) >= 8}}",
+              "type": "boolean"
+            },
+            {
+              "id": "604a030a-be56-4f89-8df5-64c286eb484e",
+              "name": "incident_status",
+              "value": "={{ ($json.requires_human_review === true || Number($json.severity) >= 8) ? \"PENDING_ANALYST_REVIEW\" : \"READY_FOR_STANDARD_RESPONSE\" }}",
+              "type": "string"
+            },
+            {
+              "id": "6c7cd79a-eeed-4564-b4b9-98e702bd9bd5",
+              "name": "response_mode",
+              "value": "={{ ($json.requires_human_review === true || Number($json.severity) >= 8) ? \"HUMAN_APPROVAL\" : \"STANDARD\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        432,
+        -16
+      ],
+      "id": "e26d30e1-4da4-4b4f-b35f-bda39fcd56d6",
+      "name": "Evaluate Priority"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a5d4f610-0c4e-4c74-98f8-ecd69eb71176",
+              "leftValue": "={{$json.approval_required}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        656,
+        -16
+      ],
+      "id": "464ea2b4-f8ea-4f53-85f3-c86f12ce1a8c",
+      "name": "Human Approval Required?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c87d6d4-4a77-4e54-abe9-9009fa6a09f9",
+              "name": "approval_id",
+              "value": "={{\"APP-\" + $json.incident_id}}",
+              "type": "string"
+            },
+            {
+              "id": "fc4dad13-b0da-4676-8290-fb686a00b2e4",
+              "name": "approval_status",
+              "value": "PENDING",
+              "type": "string"
+            },
+            {
+              "id": "87ad677b-6084-4ed7-8e3c-89ea3a0d3bf5",
+              "name": "approval_requested_at",
+              "value": "={{$now.toISO()}}",
+              "type": "string"
+            },
+            {
+              "id": "097b5be5-3dab-4cfe-a26a-1a9a3de68e14",
+              "name": "approval_reason",
+              "value": "Critical or high-priority incident requires analyst review",
+              "type": "string"
+            },
+            {
+              "id": "90e07bef-bd40-4351-8bf4-1c2115d7abec",
+              "name": "approved_by",
+              "value": "PENDING",
+              "type": "string"
+            },
+            {
+              "id": "d71447ed-6cf7-406b-9876-4f25510d3c76",
+              "name": "response_action",
+              "value": "AWAITING_ANALYST_APPROVAL",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        -112
+      ],
+      "id": "4aa15cb9-0023-4b08-992f-cdb8434a0c6f",
+      "name": "Request Analyst Approval"
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "SOAR Incident Approval",
+        "formDescription": "Review the incident and explicitly approve or reject the proposed response.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Incident ID",
+              "defaultValue": "={{$json.incident_id}}",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Approval Decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "APPROVE"
+                  },
+                  {
+                    "option": "REJECT"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Analyst Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Analyst Comment",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        1328,
+        -112
+      ],
+      "id": "482a54ca-5ec8-476e-952f-720e7af054be",
+      "name": "Wait",
+      "webhookId": "ff843b48-e664-48d3-9e3c-a844db3bfbeb"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c6b5bc23-2176-42c9-86c6-55fe8218474d",
+              "leftValue": "={{$json[\"Approval Decision\"]}}",
+              "rightValue": "APPROVE",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1552,
+        -112
+      ],
+      "id": "7e7e04a6-f122-4c91-86fe-c62389dcc773",
+      "name": "Approval Decision?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8985dcf-fe7d-488a-ab76-2573fc06d708",
+              "name": "approval_status",
+              "value": "REJECTED",
+              "type": "string"
+            },
+            {
+              "id": "a39d88e9-8888-452d-a7e0-1df791415866",
+              "name": "incident_status",
+              "value": "RESPONSE_REJECTED_BY_ANALYST",
+              "type": "string"
+            },
+            {
+              "id": "a72ddced-0446-42ca-93dd-319c9415be2f",
+              "name": "approved_by",
+              "value": "={{$json[\"Analyst Name\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "da95b897-91e6-40b5-b21d-2faeb55ab5b5",
+              "name": "approval_comment",
+              "value": "={{$json[\"Analyst Comment\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "f81f8506-1b21-4a76-b1ae-470e538cfbab",
+              "name": "approval_timestamp",
+              "value": "={{$json.submittedAt}}",
+              "type": "string"
+            },
+            {
+              "id": "0e1f9420-f702-44aa-ae13-878f3142a781",
+              "name": "response_action",
+              "value": "NO_RESPONSE_APPROVED",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1776,
+        -16
+      ],
+      "id": "9bf20ec4-c764-46be-bf73-2fd62fc266e5",
+      "name": "Prepare Rejected Incident"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8985dcf-fe7d-488a-ab76-2573fc06d708",
+              "name": "approval_status",
+              "value": "APPROVED",
+              "type": "string"
+            },
+            {
+              "id": "a39d88e9-8888-452d-a7e0-1df791415866",
+              "name": "incident_status",
+              "value": "RESPONSE_APPROVED_BY_ANALYST",
+              "type": "string"
+            },
+            {
+              "id": "a72ddced-0446-42ca-93dd-319c9415be2f",
+              "name": "approved_by",
+              "value": "={{$json[\"Analyst Name\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "da95b897-91e6-40b5-b21d-2faeb55ab5b5",
+              "name": "approval_comment",
+              "value": "={{$json[\"Analyst Comment\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "f81f8506-1b21-4a76-b1ae-470e538cfbab",
+              "name": "approval_timestamp",
+              "value": "={{$json.submittedAt}}",
+              "type": "string"
+            },
+            {
+              "id": "0e1f9420-f702-44aa-ae13-878f3142a781",
+              "name": "response_action",
+              "value": "SIMULATED_RESPONSE_APPROVED",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1776,
+        -272
+      ],
+      "id": "e72bf8ba-aa8f-4c51-bcea-9cc7cd4b07f2",
+      "name": "Prepare Approved Incident"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        2032,
+        -128
+      ],
+      "id": "e6954671-65cb-4927-a79f-70c80b0c3d35",
+      "name": "Merge Approval Outcomes"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "76a9f73e-7d1c-4302-9421-c16e2aa223e5",
+              "name": "workflow_name",
+              "value": "SOAR-WF03-Incident-Response-Human-Approval",
+              "type": "string"
+            },
+            {
+              "id": "6743857f-691f-4385-b5a5-52e1963a869d",
+              "name": "audit_status",
+              "value": "COMPLETED",
+              "type": "string"
+            },
+            {
+              "id": "bdd16364-dd48-4dab-a36f-e4066f7c9cde",
+              "name": "audit_timestamp",
+              "value": "={{$now.toISO()}}",
+              "type": "string"
+            },
+            {
+              "id": "b4ec913f-419a-4a54-b82a-0ae922f86b92",
+              "name": "final_decision",
+              "value": "={{$json[\"Approval Decision\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "2b88a54a-0e16-4c99-b2c5-9ae87b6e56a6",
+              "name": "final_incident_id",
+              "value": "={{$json[\"Incident ID\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2256,
+        -128
+      ],
+      "id": "ab53f087-fde4-4e7e-8522-5b0152c952c7",
+      "name": "Finalize Response Audit"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8efe469a-838e-448b-811f-9d4ce7ef7b45",
+              "name": "approval_form_url",
+              "value": "={{$execution.resumeFormUrl}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1104,
+        -112
+      ],
+      "id": "f3202bff-c3e4-4864-8335-0ffcabea4ddb",
+      "name": "Expose Approval Form URL"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Incident": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Priority": {
+      "main": [
+        [
+          {
+            "node": "Human Approval Required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Approval Required?": {
+      "main": [
+        [
+          {
+            "node": "Request Analyst Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Analyst Approval": {
+      "main": [
+        [
+          {
+            "node": "Expose Approval Form URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Approval Decision?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Decision?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Approved Incident",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Rejected Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Approved Incident": {
+      "main": [
+        [
+          {
+            "node": "Merge Approval Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Rejected Incident": {
+      "main": [
+        [
+          {
+            "node": "Merge Approval Outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Approval Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Finalize Response Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expose Approval Form URL": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "cd01b67d-3dd1-48ab-ba83-12cb49fafba6",
+  "activeVersionId": "cd01b67d-3dd1-48ab-ba83-12cb49fafba6",
+  "versionCounter": 152,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-19T19:32:40.849Z",
+      "createdAt": "2026-12-19T19:32:40.849Z",
+      "role": "workflow:owner",
+      "workflowId": "PqnOvfHJ4r5wuz8t",
+      "projectId": "6VBSfq1YvozOZfk1",
+      "project": {
+        "updatedAt": "2026-12-18T10:17:20.801Z",
+        "createdAt": "2026-12-18T10:14:31.007Z",
+        "id": "6VBSfq1YvozOZfk1",
+        "name": "Samer Nasser <samer.nasser@polytechnicien.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "85133c8c-444d-4948-9e63-9b629fc2f9e8"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version cd01b67d",
+    "description": ""
+  }
+}

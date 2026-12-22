@@ -1,0 +1,661 @@
+{
+  "updatedAt": "2026-12-19T16:59:42.454Z",
+  "createdAt": "2026-12-19T14:27:14.460Z",
+  "id": "kQ2RX5KmlCf23RQ4",
+  "name": "SOAR-WF01-Wazuh-Alert-Ingestion",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wazuh-alert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e3a4330e-206b-4006-8647-b2e8a6690800",
+      "name": "Webhook",
+      "webhookId": "dacbbb51-3e09-49fe-bbfe-4f0b73b36e16"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "81aabc99-2bdc-47be-a93b-865729bcc83d",
+              "name": "alert_id",
+              "value": "={{$json.body.id}}",
+              "type": "string"
+            },
+            {
+              "id": "85d64813-ab82-4010-8fee-11cfced2d579",
+              "name": "timestamp",
+              "value": "={{$json.body.timestamp}}",
+              "type": "string"
+            },
+            {
+              "id": "12aa3e5f-7ae0-4f38-b54a-bff4c1658620",
+              "name": "rule_id",
+              "value": "={{$json.body.rule.id}}",
+              "type": "string"
+            },
+            {
+              "id": "7d2c821b-7458-4772-a516-54a94dad3ba0",
+              "name": "severity",
+              "value": "={{$json.body.rule.level}}",
+              "type": "number"
+            },
+            {
+              "id": "70bdd763-159d-4852-8911-aef2998fb9be",
+              "name": "description",
+              "value": "={{$json.body.rule.description}}",
+              "type": "string"
+            },
+            {
+              "id": "f1896534-63c2-409b-9bd1-e1fa2f74a9a5",
+              "name": "agent_id",
+              "value": "={{$json.body.agent.id}}",
+              "type": "string"
+            },
+            {
+              "id": "ecd76424-a825-4291-907e-4269a4cb4ea2",
+              "name": "agent_name",
+              "value": "={{$json.body.agent.name}}",
+              "type": "string"
+            },
+            {
+              "id": "ccf57184-84fa-4aaf-8aa2-93769fad3d78",
+              "name": "location",
+              "value": "={{$json.body.location}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "24d5762a-6f0b-4d25-b8d9-6f001bf4d29a",
+      "name": "Normalize Wazuh Alert"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "de2626db-6053-44fa-8cf7-a49e9caf00e5",
+              "leftValue": "={{$json.severity}}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "eb217e76-e2a6-4e4a-9634-9afbb13dd490",
+      "name": "High Severity?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cbe74e5c-8622-40c7-8fea-0ae2f54160ad",
+              "name": "severity_label",
+              "value": "HIGH",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "3ebe88ad-b18f-41a0-b1a0-1ab8442cca6a",
+      "name": "Classify High Severity"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cbe74e5c-8622-40c7-8fea-0ae2f54160ad",
+              "name": "severity_label",
+              "value": "NORMAL",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        688,
+        80
+      ],
+      "id": "9b1dd0ed-7732-46cb-94ae-6e99cb85abe7",
+      "name": "Classify Normal Severity"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "255c12bf-1505-4c3a-88b5-a03bd01496d9",
+              "name": "processed_at",
+              "value": "={{$now.toISO()}}",
+              "type": "string"
+            },
+            {
+              "id": "a035cfbe-b64d-462a-b96b-ac18faffdffe",
+              "name": "workflow_status",
+              "value": "RECEIVED",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "58546241-cf3a-4fff-8e87-c3b695466645",
+      "name": "Enrich High Alert"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "255c12bf-1505-4c3a-88b5-a03bd01496d9",
+              "name": "processed_at",
+              "value": "={{$now.toISO()}}",
+              "type": "string"
+            },
+            {
+              "id": "a035cfbe-b64d-462a-b96b-ac18faffdffe",
+              "name": "workflow_status",
+              "value": "RECEIVED",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        80
+      ],
+      "id": "0c740a81-f94a-4ee5-8954-71d8926abd96",
+      "name": "Enrich Normal Alert"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "b88edd67-0430-4bcb-8985-cfc866288544",
+      "name": "Merge Classified Alerts"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aff02460-2abb-4bb9-9b2c-73165a9daba7",
+              "name": "incident_title",
+              "value": "={{\"Wazuh Alert: \" + $json.description}}",
+              "type": "string"
+            },
+            {
+              "id": "d6530441-b845-43ab-a80e-b49dd6a0e47b",
+              "name": "incident_source",
+              "value": "Wazuh",
+              "type": "string"
+            },
+            {
+              "id": "dbbd7cba-cc8c-41ff-a7a0-2f8f8b218339",
+              "name": "incident_status",
+              "value": "NEW",
+              "type": "string"
+            },
+            {
+              "id": "a85e3fb0-3c26-4ed7-ad39-df351c14faea",
+              "name": "priority",
+              "value": "={{$json.severity >= 12 ? \"CRITICAL\" : $json.severity >= 10 ? \"HIGH\" : \"NORMAL\"}}",
+              "type": "string"
+            },
+            {
+              "id": "4cd2a55a-7c3b-4b10-8ede-45a96b785078",
+              "name": "incident_summary",
+              "value": "={{\"Alert \" + $json.rule_id + \" detected on \" + $json.agent_name + \" with severity \" + $json.severity}}",
+              "type": "string"
+            },
+            {
+              "id": "0fe8d481-b06a-411b-93ee-d16928f8dfe3",
+              "name": "incident_key",
+              "value": "={{$json.alert_id}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1424,
+        0
+      ],
+      "id": "c16941a4-70a3-4d15-ae6d-1d3f3bb41650",
+      "name": "Prepare Incident Record"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bfda98fa-8205-4c5d-a2ae-308ca1f56ee1",
+              "leftValue": "={{$json.priority}}",
+              "rightValue": "CRITICAL",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1648,
+        0
+      ],
+      "id": "0bb6fdbc-d7f5-44b6-b798-9773ed68aed1",
+      "name": "Critical Incident?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b5507245-bb52-4f65-9281-5942bcdf4c13",
+              "name": "notification_type",
+              "value": "CRITICAL_SECURITY_ALERT",
+              "type": "string"
+            },
+            {
+              "id": "f233a6c5-7462-4edf-a58f-6b19f00688e6",
+              "name": "notification_message",
+              "value": "={{\"CRITICAL alert on \" + $json.agent_name + \": \" + $json.description}}",
+              "type": "string"
+            },
+            {
+              "id": "d32a4b32-4296-482a-ad3f-862f3077d904",
+              "name": "requires_human_review",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "6b2badcd-6f67-4eb3-a285-c1a22bd4a4d2",
+              "name": "response_status",
+              "value": "PENDING_REVIEW",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1872,
+        -96
+      ],
+      "id": "7596b182-4925-40e4-998d-675835bc66ec",
+      "name": "Build Critical Notification"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b5507245-bb52-4f65-9281-5942bcdf4c13",
+              "name": "notification_type",
+              "value": "STANDARD_SECURITY_ALERT",
+              "type": "string"
+            },
+            {
+              "id": "f233a6c5-7462-4edf-a58f-6b19f00688e6",
+              "name": "notification_message",
+              "value": "={{\"Security alert on \" + $json.agent_name + \": \" + $json.description}}",
+              "type": "string"
+            },
+            {
+              "id": "d32a4b32-4296-482a-ad3f-862f3077d904",
+              "name": "requires_human_review",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "6b2badcd-6f67-4eb3-a285-c1a22bd4a4d2",
+              "name": "response_status",
+              "value": "LOGGED",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1872,
+        80
+      ],
+      "id": "c9a7d2fc-2c27-4b63-8551-df38b65bef0b",
+      "name": "Build Standard Notification"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        2144,
+        0
+      ],
+      "id": "957c86f0-fa09-4452-9f36-3cb4d7e691e4",
+      "name": "Merge Notification Results"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "736c0619-2fad-4840-bc9b-afa5ffce1030",
+              "name": "audit_timestamp",
+              "value": "={{$now.toISO()}}",
+              "type": "string"
+            },
+            {
+              "id": "1f583641-d2c4-42db-a1b8-e148114fb431",
+              "name": "audit_workflow",
+              "value": "SOAR-WF01-Wazuh-Alert-Ingestion",
+              "type": "string"
+            },
+            {
+              "id": "e2383999-34b4-4f99-9a45-79731b78b0b9",
+              "name": "audit_result",
+              "value": "NOTIFICATION_PREPARED",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2368,
+        0
+      ],
+      "id": "10cc7727-52ac-44c3-986c-16c0b3c1af75",
+      "name": "Finalize Incident Audit"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Wazuh Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Wazuh Alert": {
+      "main": [
+        [
+          {
+            "node": "High Severity?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Severity?": {
+      "main": [
+        [
+          {
+            "node": "Classify High Severity",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Normal Severity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify High Severity": {
+      "main": [
+        [
+          {
+            "node": "Enrich High Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Normal Severity": {
+      "main": [
+        [
+          {
+            "node": "Enrich Normal Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Normal Alert": {
+      "main": [
+        [
+          {
+            "node": "Merge Classified Alerts",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Enrich High Alert": {
+      "main": [
+        [
+          {
+            "node": "Merge Classified Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Classified Alerts": {
+      "main": [
+        [
+          {
+            "node": "Prepare Incident Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Incident Record": {
+      "main": [
+        [
+          {
+            "node": "Critical Incident?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Critical Incident?": {
+      "main": [
+        [
+          {
+            "node": "Build Critical Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Standard Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Critical Notification": {
+      "main": [
+        [
+          {
+            "node": "Merge Notification Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Standard Notification": {
+      "main": [
+        [
+          {
+            "node": "Merge Notification Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Notification Results": {
+      "main": [
+        [
+          {
+            "node": "Finalize Incident Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "e1977ad6-8d13-46fd-95bd-ba17e30eacc4",
+  "activeVersionId": "8d1657e9-1131-42af-aeba-267709de1b58",
+  "versionCounter": 137,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-19T14:27:14.487Z",
+      "createdAt": "2026-12-19T14:27:14.487Z",
+      "role": "workflow:owner",
+      "workflowId": "kQ2RX5KmlCf23RQ4",
+      "projectId": "6VBSfq1YvozOZfk1",
+      "project": {
+        "updatedAt": "2026-12-18T10:17:20.801Z",
+        "createdAt": "2026-12-18T10:14:31.007Z",
+        "id": "6VBSfq1YvozOZfk1",
+        "name": "Samer Nasser <samer.nasser@polytechnicien.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "85133c8c-444d-4948-9e63-9b629fc2f9e8"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

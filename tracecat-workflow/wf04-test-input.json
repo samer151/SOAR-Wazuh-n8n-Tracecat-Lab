@@ -1,0 +1,13 @@
+{
+  "incident_id": "SOAR-WF04-TEST-001",
+  "severity": 12,
+  "priority": "CRITICAL",
+  "agent_name": "wsl-ubuntu-01",
+  "description": "Synthetic critical alert generated for AI triage validation",
+  "source_ip": "8.8.8.8",
+  "file_hash": "",
+  "enrichment_status": "SUCCESS",
+  "threat_detected": false,
+  "requires_human_review": true,
+  "response_action": "PENDING_ANALYST_REVIEW"
+}

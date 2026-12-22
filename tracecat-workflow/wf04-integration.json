@@ -1,0 +1,27 @@
+{
+  "source_workflow": "SOAR-WF02-Automated-Incident-Enrichment",
+  "target_workflow": "SOAR-WF04-Tracecat-AI-Incident-Triage",
+  "transport": "HTTP POST",
+  "content_type": "application/json",
+  "input_file": "wf04-contract.json",
+  "required_fields": [
+    "incident_id",
+    "severity",
+    "priority",
+    "agent_name",
+    "description",
+    "source_ip",
+    "file_hash",
+    "enrichment_status",
+    "threat_detected",
+    "requires_human_review",
+    "response_action"
+  ],
+  "expected_result": {
+    "risk_assessment": "LOW|MEDIUM|HIGH|CRITICAL",
+    "confidence": "integer 0-100",
+    "human_review_required": true,
+    "automatic_response": false
+  },
+  "deployment_status": "SPECIFICATION_ONLY"
+}

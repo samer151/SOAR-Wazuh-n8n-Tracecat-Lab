@@ -1,0 +1,18 @@
+{
+  "incident_id": "SOAR-WF04-TEST-001",
+  "incident_summary": "A critical-severity synthetic alert requires analyst assessment.",
+  "risk_assessment": "HIGH",
+  "mitre_techniques": [],
+  "evidence": [
+    "Wazuh alert severity is 12",
+    "Threat intelligence lookup completed",
+    "No confirmed malicious indicator was reported"
+  ],
+  "uncertainties": [
+    "The available data does not establish malicious activity"
+  ],
+  "confidence": 65,
+  "recommendation": "Review the original alert and supporting telemetry.",
+  "human_review_required": true,
+  "automatic_response": false
+}

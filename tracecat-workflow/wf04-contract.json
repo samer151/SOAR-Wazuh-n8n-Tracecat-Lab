@@ -1,0 +1,32 @@
+{
+  "workflow_name": "SOAR-WF04-Tracecat-AI-Incident-Triage",
+  "version": "1.0",
+  "description": "AI-assisted incident triage with mandatory human review",
+  "input_schema": {
+    "incident_id": "string",
+    "severity": "integer",
+    "priority": "string",
+    "agent_name": "string",
+    "description": "string",
+    "source_ip": "string",
+    "file_hash": "string",
+    "enrichment_status": "string",
+    "threat_detected": "boolean",
+    "requires_human_review": "boolean",
+    "response_action": "string"
+  },
+  "output_schema": {
+    "incident_summary": "string",
+    "risk_assessment": "LOW | MEDIUM | HIGH | CRITICAL",
+    "mitre_techniques": [],
+    "evidence": [],
+    "confidence": "integer (0-100)",
+    "recommendation": "string",
+    "human_review_required": true
+  },
+  "safety": {
+    "automatic_containment": false,
+    "human_approval_required": true,
+    "ai_output_is_advisory": true
+  }
+}
