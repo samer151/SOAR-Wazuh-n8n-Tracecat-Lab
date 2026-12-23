@@ -18,15 +18,17 @@
   "output_schema": {
     "incident_summary": "string",
     "risk_assessment": "LOW | MEDIUM | HIGH | CRITICAL",
-    "mitre_techniques": [],
-    "evidence": [],
+    "mitre_techniques": "array[string]",
+    "evidence": "array[string]",
     "confidence": "integer (0-100)",
     "recommendation": "string",
-    "human_review_required": true
+    "human_review_required": true,
+    "automatic_response": false
   },
   "safety": {
     "automatic_containment": false,
     "human_approval_required": true,
-    "ai_output_is_advisory": true
+    "ai_output_is_advisory": true,
+    "automatic_response": false
   }
 }

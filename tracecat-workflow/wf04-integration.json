@@ -21,7 +21,10 @@
     "risk_assessment": "LOW|MEDIUM|HIGH|CRITICAL",
     "confidence": "integer 0-100",
     "human_review_required": true,
-    "automatic_response": false
+    "automatic_response": false,
+    "mitre_techniques": "array[string]",
+    "evidence": "array[string]"
   },
-  "deployment_status": "SPECIFICATION_ONLY"
+  "deployment_status": "WF04_PUBLISHED_AND_MANUAL_TESTED; WF02_HANDOFF_PENDING",
+  "notes": "WF04 uses local Ollama Qwen inference through a Python action. Synthetic manual-trigger validation passed. Interactive approval and WF02 handoff remain pending."
 }
