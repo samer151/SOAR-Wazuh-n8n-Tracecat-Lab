@@ -1,41 +1,75 @@
 # SOAR Project — Evidence Inventory
 
-## Workflow exports
-- [x] Full n8n workflow export (8 workflows)
-- [x] WF01 — Wazuh Alert Ingestion
-- [x] WF02 — Automated Incident Enrichment
-- [x] WF03 — Incident Response and Approval
+This directory contains screenshots and exported n8n workflow definitions.
 
 ## Screenshots
-- [x] WF02 VirusTotal report lookup — Execution #907
-- [x] WF01 workflow overview
-- [x] WF01 successful execution
-- [x] WF02 workflow overview
-- [x] WF02 OTX enrichment execution
-- [x] WF03 workflow overview
-- [x] WF03 APPROVE execution
-- [x] WF03 REJECT execution
-- [x] Wazuh agent connected to manager
 
-## Execution records
-- [x] WF01 test evidence (Execution #922)
-- [x] WF02 OTX test evidence
-- [x] WF03 approval test evidence
-- [x] WF03 rejection test evidence (Execution #918)
-- [x] Wazuh-to-n8n integration evidence (HTTP 200 logged twice)
+- `screenshots/Wazuh-agent-connected.png`
+- `screenshots/WF01-workflow-overview.png`
+- `screenshots/WF01-successful-execution.png`
+- `screenshots/WF02-workflow-overview.png`
+- `screenshots/WF02-OTX-execution.png`
+- `screenshots/WF02-VirusTotal-Execution-907.png`
+- `screenshots/WF03-workflow-overview.png`
+- `screenshots/WF03-APPROVE-execution.png`
+- `screenshots/WF03-REJECT-execution.png`
+
+## n8n Workflow Exports
+
+- `workflow-exports/WF01-Wazuh-Alert-Ingestion.json`
+- `workflow-exports/WF02-Incident-Enrichment.json`
+- `workflow-exports/WF03-Incident-Response-Approval.json`
+
+These are the refreshed exports containing the incident-register
+nodes and the WF02-to-Tracecat-to-WF03 integration.
+
+## Execution Evidence Recorded During Lab Validation
+
+### Wazuh / WF01
+
+- Scenario 2: rule 100201, alert ID 1798149066.238988.
+- Scenario 3: rule 100202, alert IDs include 1798149437.251734
+  and 1798150451.258005.
+- WF01 executions #1042–#1048 succeeded.
+- The incident register received records for the tested alerts.
+
+### WF02 / Threat Intelligence
+
+- OTX lookup tested.
+- VirusTotal successful report lookup: execution #907.
+
+### WF03 / Human Approval
+
+- APPROVE and REJECT paths tested.
+- Earlier approval workflow executions include #972 and #990.
+- Final incident-row update operation succeeded in execution #1040.
+
+### Tracecat WF04
+
+Tracked design and validation files are in `../tracecat-workflow/`:
+- workflow contract;
+- integration specification;
+- AI prompt;
+- test input and output;
+- output validation script.
+
+A native Tracecat workflow export and dedicated Tracecat execution
+screenshot are not currently listed in this evidence inventory.
+Add them if required by the course deliverables.
+
+## Evidence Limitations
+
+- Scenario 2 and Scenario 3 used synthetic log markers.
+- Their evidence demonstrates detection, forwarding and WF01
+  incident registration, not actual execution of the mapped behavior.
+- The cross-workflow WF02 → WF04 → WF03 approval and update tests
+  were performed separately.
+- Scenario 1's complete end-to-end execution evidence still needs
+  reconciliation.
+- The n8n incident register is implemented; instructor acceptance
+  as an equivalent to TheHive should be confirmed.
 
 ## Security
-- [x] JSON syntax validation
-- [x] Preliminary sensitive-field-name scan
-- [x] Manual review of URLs, headers, and node parameters (pattern-based review; final secret scan required before publication)
-- [x] Confirm OTX API key rotation before public release
 
-## Pending integrations
-- Tracecat AI workflow execution
-- TheHive incident management
-- [x] Successful VirusTotal report lookup (Execution #907)
-
-### Approval URL security
-- WF03 export contains the dynamic expression `$execution.resumeFormUrl`.
-- No actual execution resume URL or token is included.
-- Resume URLs are private and must never be committed or shared publicly.
+Never commit API keys, tokens, passwords, private keys, `.env` files
+or active analyst approval URLs.

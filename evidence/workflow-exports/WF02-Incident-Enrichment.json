@@ -1,11 +1,5 @@
 {
-  "updatedAt": "2026-12-19T20:32:52.979Z",
-  "createdAt": "2026-12-19T17:03:42.803Z",
-  "id": "sNXW4p4qcWIWheas",
   "name": "SOAR-WF02-Automated-Incident-Enrichment",
-  "description": null,
-  "active": true,
-  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -606,52 +600,110 @@
     {
       "parameters": {
         "method": "POST",
+        "url": "https://symmetrical-parakeet-r447pv5q7wqxf556j-80.app.github.dev/api/webhooks/wf_6YmG70Bu9FYUA5rJjbC1ED/9678711e57d5a383fc0201ce4ae78b8b3bfbd33f4777973e9071bf06ab89d09c/wait?unwrap=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"incident_id\": $json.incident_id || $json.incident_key || \"\",\n    \"severity\": Number($json.severity || 0),\n    \"priority\": $json.priority || \"NORMAL\",\n    \"agent_name\": $json.agent_name || \"unknown\",\n    \"description\": $json.description || \"\",\n    \"source_ip\": $json.source_ip || \"\",\n    \"file_hash\": $json.file_hash || \"\",\n    \"enrichment_status\": $json.enrichment_status || \"UNKNOWN\",\n    \"threat_detected\": $json.threat_detected === true,\n    \"requires_human_review\": true,\n    \"response_action\": \"PENDING_ANALYST_REVIEW\"\n  }\n}}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2336,
+        112
+      ],
+      "id": "118c21d7-a36a-4363-b036-35ec67e8e78b",
+      "name": "Send Incident to WF04",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "vl4AGRqurD27iDB5",
+          "name": "Custom Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        2640,
+        48
+      ],
+      "id": "14efb553-9ad0-43b1-b6c7-34769f7cc866",
+      "name": "Merge Incident + AI Assessment"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e17e04e8-8954-4835-83a2-ca1ed3a85bce",
+              "leftValue": "={{$json.human_review_required}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "d993191e-d7ec-40b7-93ed-c0717b648e12",
+              "leftValue": "={{$json.automatic_response}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2864,
+        48
+      ],
+      "id": "b6c18103-dfb1-4d29-a184-828447e5b649",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
         "url": "http://localhost:5678/webhook/incident-response",
         "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "incident_id",
-              "value": "={{$json.incident_id || $json.incident_key || ''}}"
-            },
-            {
-              "name": "severity",
-              "value": "={{Number($json.severity || 0)}}"
-            },
-            {
-              "name": "priority",
-              "value": "={{Number($json.severity) >= 12 ? 'CRITICAL' : Number($json.severity) >= 10 ? 'HIGH' : 'NORMAL'}}"
-            },
-            {
-              "name": "agent_name",
-              "value": "={{$json.agent_name || 'unknown'}}"
-            },
-            {
-              "name": "enrichment_status",
-              "value": "={{$json.enrichment_status || 'UNKNOWN'}}"
-            },
-            {
-              "name": "requires_human_review",
-              "value": "={{$json.requires_human_review === true || Number($json.severity) >= 10}}"
-            },
-            {
-              "name": "response_action",
-              "value": "PENDING_ANALYST_REVIEW"
-            }
-          ]
-        },
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"incident_id\": $json.incident_id || $json.incident_key || \"\",\n    \"severity\": Number($json.severity || 0),\n    \"priority\": $json.priority || \"NORMAL\",\n    \"agent_name\": $json.agent_name || \"unknown\",\n    \"description\": $json.description || \"\",\n    \"source_ip\": $json.source_ip || \"\",\n    \"file_hash\": $json.file_hash || \"\",\n    \"risk_assessment\": $json.risk_assessment || \"UNKNOWN\",\n    \"confidence\": Number($json.confidence || 0),\n    \"recommendation\": $json.recommendation || \"\",\n    \"enrichment_status\": $json.enrichment_status || \"SUCCESS\",\n    \"requires_human_review\": true,\n    \"human_review_required\": true,\n    \"automatic_response\": false,\n    \"response_action\": \"PENDING_ANALYST_REVIEW\"\n  }\n}}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2560,
-        -144
+        3088,
+        -48
       ],
-      "id": "118c21d7-a36a-4363-b036-35ec67e8e78b",
-      "name": "Send Incident to WF03"
+      "id": "a275f46f-f22f-46cf-8ce7-9a2bb75ced29",
+      "name": "send to wf3"
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -882,7 +934,45 @@
       "main": [
         [
           {
-            "node": "Send Incident to WF03",
+            "node": "Merge Incident + AI Assessment",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Incident to WF04",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Incident to WF04": {
+      "main": [
+        [
+          {
+            "node": "Merge Incident + AI Assessment",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Incident + AI Assessment": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "send to wf3",
             "type": "main",
             "index": 0
           }
@@ -890,42 +980,16 @@
       ]
     }
   },
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "staticData": null,
-  "meta": null,
+  "versionId": "40c5e3d6-e5ef-4582-ab64-451e06a3077e",
+  "meta": {
+    "instanceId": "9e665f5dfaaf90624ac7bf5cfc478af9d83bfa4c68d55ce3a327fb9cf6d10316"
+  },
   "nodeGroups": [],
-  "pinData": {},
-  "versionId": "b6c42fab-964a-4fd3-a866-773f90097517",
-  "activeVersionId": "b6c42fab-964a-4fd3-a866-773f90097517",
-  "versionCounter": 286,
-  "triggerCount": 1,
-  "sourceWorkflowId": null,
-  "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-12-19T17:03:42.815Z",
-      "createdAt": "2026-12-19T17:03:42.815Z",
-      "role": "workflow:owner",
-      "workflowId": "sNXW4p4qcWIWheas",
-      "projectId": "6VBSfq1YvozOZfk1",
-      "project": {
-        "updatedAt": "2026-12-18T10:17:20.801Z",
-        "createdAt": "2026-12-18T10:14:31.007Z",
-        "id": "6VBSfq1YvozOZfk1",
-        "name": "Samer Nasser <samer.nasser@polytechnicien.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "85133c8c-444d-4948-9e63-9b629fc2f9e8"
-      }
-    }
-  ],
-  "versionMetadata": {
-    "name": "Version b6c42fab",
-    "description": ""
-  }
+  "id": "sNXW4p4qcWIWheas",
+  "tags": []
 }

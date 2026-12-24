@@ -1,11 +1,5 @@
 {
-  "updatedAt": "2026-12-19T21:00:43.325Z",
-  "createdAt": "2026-12-19T19:32:40.817Z",
-  "id": "PqnOvfHJ4r5wuz8t",
   "name": "WF03 — Incident response and approval",
-  "description": null,
-  "active": true,
-  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -137,7 +131,7 @@
           "conditions": [
             {
               "id": "a5d4f610-0c4e-4c74-98f8-ecd69eb71176",
-              "leftValue": "={{$json.approval_required}}",
+              "leftValue": "={{ $json.incident_status === \"PENDING_ANALYST_REVIEW\" }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -153,7 +147,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        656,
+        880,
         -16
       ],
       "id": "464ea2b4-f8ea-4f53-85f3-c86f12ce1a8c",
@@ -207,7 +201,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        880,
+        1104,
         -112
       ],
       "id": "4aa15cb9-0023-4b08-992f-cdb8434a0c6f",
@@ -255,7 +249,7 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.3,
       "position": [
-        1328,
+        1552,
         -112
       ],
       "id": "482a54ca-5ec8-476e-952f-720e7af054be",
@@ -290,7 +284,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        1552,
+        1776,
         -112
       ],
       "id": "7e7e04a6-f122-4c91-86fe-c62389dcc773",
@@ -344,7 +338,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1776,
+        2000,
         -16
       ],
       "id": "9bf20ec4-c764-46be-bf73-2fd62fc266e5",
@@ -398,7 +392,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1776,
+        2000,
         -272
       ],
       "id": "e72bf8ba-aa8f-4c51-bcea-9cc7cd4b07f2",
@@ -409,7 +403,7 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.3,
       "position": [
-        2032,
+        2256,
         -128
       ],
       "id": "e6954671-65cb-4927-a79f-70c80b0c3d35",
@@ -457,7 +451,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        2256,
+        2480,
         -128
       ],
       "id": "ab53f087-fde4-4e7e-8522-5b0152c952c7",
@@ -480,13 +474,520 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1104,
+        1328,
         -112
       ],
       "id": "f3202bff-c3e4-4864-8335-0ffcabea4ddb",
       "name": "Expose Approval Form URL"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "1Kls9eriUJoBxxmN",
+          "mode": "list",
+          "cachedResultName": "SOAR_Incident_Register",
+          "cachedResultUrl": "/projects/6VBSfq1YvozOZfk1/datatables/1Kls9eriUJoBxxmN"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "incident_id",
+              "keyValue": "={{ $json.incident_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "incident_id": "={{ $json.incident_id }}",
+            "source": "n8n-WF03",
+            "agent_name": "={{ $json.agent_name }}",
+            "severity": "={{ Number($json.severity ?? 0) }}",
+            "priority": "={{ $json.priority }}",
+            "description": "={{ $json.description ?? \"\" }}",
+            "source_ip": "={{ $json.source_ip ?? \"\" }}",
+            "file_hash": "={{ $json.file_hash ?? \"\" }}",
+            "risk_assessment": "={{ $json.risk_assessment ?? \"UNKNOWN\" }}",
+            "confidence": "={{ Number($json.confidence ?? 0) }}",
+            "mitre_techniques": "={{ JSON.stringify($json.mitre_techniques ?? []) }}",
+            "evidence": "={{ JSON.stringify($json.evidence ?? []) }}",
+            "approval_decision": "PENDING",
+            "incident_status": "={{ $json.approval_required === true ? \"PENDING_ANALYST_REVIEW\" : ($json.incident_status ?? \"RECEIVED\") }}",
+            "response_action": "={{ $json.response_action ?? \"PENDING_ANALYST_REVIEW\" }}",
+            "created_at": "={{ $now.toISO() }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "incident_id",
+              "displayName": "incident_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "agent_name",
+              "displayName": "agent_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_ip",
+              "displayName": "source_ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "file_hash",
+              "displayName": "file_hash",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "risk_assessment",
+              "displayName": "risk_assessment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mitre_techniques",
+              "displayName": "mitre_techniques",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "evidence",
+              "displayName": "evidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "analyst_name",
+              "displayName": "analyst_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_decision",
+              "displayName": "approval_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "incident_status",
+              "displayName": "incident_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "response_action",
+              "displayName": "response_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        -16
+      ],
+      "id": "de531139-4485-40db-a59a-7de9ffd354e0",
+      "name": "Register Incident"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "1Kls9eriUJoBxxmN",
+          "mode": "list",
+          "cachedResultName": "SOAR_Incident_Register",
+          "cachedResultUrl": "/projects/6VBSfq1YvozOZfk1/datatables/1Kls9eriUJoBxxmN"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "incident_id",
+              "keyValue": "={{ $json.final_incident_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "approval_decision": "={{ $json.final_decision }}",
+            "incident_status": "={{ $json.incident_status }}",
+            "response_action": "={{ $json.response_action }}",
+            "audit_status": "={{ $json.audit_status }}",
+            "approval_timestamp": "={{ $json.approval_timestamp }}",
+            "updated_at": "={{ $now.toISO() }}",
+            "approval_status": "={{ $json.approval_status }}",
+            "analyst_comment": "={{ $json.approval_comment ?? \"\" }}",
+            "analyst_name": "={{ $json.approved_by }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "incident_id",
+              "displayName": "incident_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "agent_name",
+              "displayName": "agent_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_ip",
+              "displayName": "source_ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "file_hash",
+              "displayName": "file_hash",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "risk_assessment",
+              "displayName": "risk_assessment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mitre_techniques",
+              "displayName": "mitre_techniques",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "evidence",
+              "displayName": "evidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "analyst_name",
+              "displayName": "analyst_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_decision",
+              "displayName": "approval_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "incident_status",
+              "displayName": "incident_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "response_action",
+              "displayName": "response_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "analyst_comment",
+              "displayName": "analyst_comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_status",
+              "displayName": "audit_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_timestamp",
+              "displayName": "approval_timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2704,
+        -128
+      ],
+      "id": "99a776f7-3a56-42fb-9a9c-767be62f5d13",
+      "name": "Update row(s)"
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -514,7 +1015,7 @@
       "main": [
         [
           {
-            "node": "Human Approval Required?",
+            "node": "Register Incident",
             "type": "main",
             "index": 0
           }
@@ -615,44 +1116,40 @@
           }
         ]
       ]
+    },
+    "Register Incident": {
+      "main": [
+        [
+          {
+            "node": "Human Approval Required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize Response Audit": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "staticData": null,
-  "meta": null,
+  "versionId": "c66b5577-afc1-4447-9461-b28dc36ab8aa",
+  "meta": {
+    "instanceId": "9e665f5dfaaf90624ac7bf5cfc478af9d83bfa4c68d55ce3a327fb9cf6d10316"
+  },
   "nodeGroups": [],
-  "pinData": {},
-  "versionId": "cd01b67d-3dd1-48ab-ba83-12cb49fafba6",
-  "activeVersionId": "cd01b67d-3dd1-48ab-ba83-12cb49fafba6",
-  "versionCounter": 152,
-  "triggerCount": 1,
-  "sourceWorkflowId": null,
-  "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-12-19T19:32:40.849Z",
-      "createdAt": "2026-12-19T19:32:40.849Z",
-      "role": "workflow:owner",
-      "workflowId": "PqnOvfHJ4r5wuz8t",
-      "projectId": "6VBSfq1YvozOZfk1",
-      "project": {
-        "updatedAt": "2026-12-18T10:17:20.801Z",
-        "createdAt": "2026-12-18T10:14:31.007Z",
-        "id": "6VBSfq1YvozOZfk1",
-        "name": "Samer Nasser <samer.nasser@polytechnicien.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "85133c8c-444d-4948-9e63-9b629fc2f9e8"
-      }
-    }
-  ],
-  "versionMetadata": {
-    "name": "Version cd01b67d",
-    "description": ""
-  }
+  "id": "PqnOvfHJ4r5wuz8t",
+  "tags": []
 }

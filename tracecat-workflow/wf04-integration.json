@@ -25,6 +25,6 @@
     "mitre_techniques": "array[string]",
     "evidence": "array[string]"
   },
-  "deployment_status": "WF04_PUBLISHED_AND_MANUAL_TESTED; WF02_HANDOFF_PENDING",
-  "notes": "WF04 uses local Ollama Qwen inference through a Python action. Synthetic manual-trigger validation passed. Interactive approval and WF02 handoff remain pending."
+  "deployment_status": "WF04_PUBLISHED_AND_TESTED; WF02_TO_WF04_HANDOFF_TESTED; WF04_ASSESSMENT_RETURNED_TO_WF02; WF02_TO_WF03_HANDOFF_TESTED; WF03_APPROVAL_AND_INCIDENT_REGISTER_UPDATE_TESTED",
+  "notes": "WF02 sends the incident to Tracecat WF04 using HTTP POST. WF04 performs input validation, local Ollama Qwen inference, structured output validation and safety enforcement. The AI assessment returns to WF02, which merges it with the incident and forwards it to n8n WF03. WF03 handles interactive analyst approval/rejection, response audit and final incident-register row update. AI output is advisory; automatic response is disabled."
 }

@@ -1,11 +1,5 @@
 {
-  "updatedAt": "2026-12-19T16:59:42.454Z",
-  "createdAt": "2026-12-19T14:27:14.460Z",
-  "id": "kQ2RX5KmlCf23RQ4",
   "name": "SOAR-WF01-Wazuh-Alert-Ingestion",
-  "description": null,
-  "active": true,
-  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -459,8 +453,278 @@
       ],
       "id": "10cc7727-52ac-44c3-986c-16c0b3c1af75",
       "name": "Finalize Incident Audit"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "1Kls9eriUJoBxxmN",
+          "mode": "list",
+          "cachedResultName": "SOAR_Incident_Register",
+          "cachedResultUrl": "/projects/6VBSfq1YvozOZfk1/datatables/1Kls9eriUJoBxxmN"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "incident_id",
+              "keyValue": "={{$json.alert_id}}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "incident_id": "={{$json.alert_id}}",
+            "source": "={{$json.incident_source}}",
+            "agent_name": "={{$json.agent_name}}",
+            "severity": "={{$json.severity}}",
+            "description": "={{$json.description}}",
+            "incident_status": "={{$json.incident_status}}",
+            "priority": "={{$json.priority}}",
+            "audit_status": "={{$json.audit_result}}",
+            "mitre_techniques": "={{ $json.body.rule.mitre.id.join(\", \") }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "incident_id",
+              "displayName": "incident_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "agent_name",
+              "displayName": "agent_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_ip",
+              "displayName": "source_ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "file_hash",
+              "displayName": "file_hash",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "risk_assessment",
+              "displayName": "risk_assessment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mitre_techniques",
+              "displayName": "mitre_techniques",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "evidence",
+              "displayName": "evidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "analyst_name",
+              "displayName": "analyst_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_decision",
+              "displayName": "approval_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "incident_status",
+              "displayName": "incident_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "response_action",
+              "displayName": "response_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "analyst_comment",
+              "displayName": "analyst_comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_status",
+              "displayName": "audit_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_timestamp",
+              "displayName": "approval_timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2592,
+        0
+      ],
+      "id": "e1f41ce7-00ae-4642-a02a-885432cbf8b7",
+      "name": "SOAR_Incident_Register"
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -618,44 +882,29 @@
           }
         ]
       ]
+    },
+    "Finalize Incident Audit": {
+      "main": [
+        [
+          {
+            "node": "SOAR_Incident_Register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "staticData": null,
-  "meta": null,
+  "versionId": "d077ce93-4178-4e30-bf85-28515b251d79",
+  "meta": {
+    "instanceId": "9e665f5dfaaf90624ac7bf5cfc478af9d83bfa4c68d55ce3a327fb9cf6d10316"
+  },
   "nodeGroups": [],
-  "pinData": {},
-  "versionId": "e1977ad6-8d13-46fd-95bd-ba17e30eacc4",
-  "activeVersionId": "8d1657e9-1131-42af-aeba-267709de1b58",
-  "versionCounter": 137,
-  "triggerCount": 1,
-  "sourceWorkflowId": null,
-  "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-12-19T14:27:14.487Z",
-      "createdAt": "2026-12-19T14:27:14.487Z",
-      "role": "workflow:owner",
-      "workflowId": "kQ2RX5KmlCf23RQ4",
-      "projectId": "6VBSfq1YvozOZfk1",
-      "project": {
-        "updatedAt": "2026-12-18T10:17:20.801Z",
-        "createdAt": "2026-12-18T10:14:31.007Z",
-        "id": "6VBSfq1YvozOZfk1",
-        "name": "Samer Nasser <samer.nasser@polytechnicien.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "85133c8c-444d-4948-9e63-9b629fc2f9e8"
-      }
-    }
-  ],
-  "versionMetadata": {
-    "name": null,
-    "description": null
-  }
+  "id": "kQ2RX5KmlCf23RQ4",
+  "tags": []
 }

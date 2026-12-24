@@ -1,87 +1,124 @@
 # SOAR Lab — Security Scenarios
 
-Date: 2026-12-22
+Updated: 2026-12-25
 
-## Scenario 1 — Account and Privilege Activity
+## Scenario 1 — Account Creation and Privilege Modification
 
-Objective:
-Validate detection and classification of account-related security events.
+**Objective:** Detect account creation followed by privilege-related
+modification on the same host.
 
-Components:
-- Wazuh Agent
-- Wazuh Manager
-- Local rule 100100
-- n8n WF01
+**Components:** Wazuh Agent, Wazuh Manager, custom rule 100100, n8n WF01.
 
-MITRE ATT&CK:
-- T1136.001 — Local Account
-- T1098 — Account Manipulation
+**Detection rule:** 100100 — correlation over a 300-second window.
 
-Expected flow:
-1. Wazuh collects authorized lab telemetry.
-2. Wazuh evaluates the configured detection rule.
-3. A matching alert is forwarded to WF01.
-4. WF01 normalizes and classifies the alert.
-5. The incident is recorded for review.
+**MITRE ATT&CK:**
+- T1136.001 — Create Account: Local Account; tactic Persistence.
+- T1098 — Account Manipulation; tactics Persistence and
+  Privilege Escalation.
 
-Validation status:
-Existing synthetic alert integration tested.
-Full scenario evidence checklist pending.
+References:
+- https://attack.mitre.org/techniques/T1136/001/
+- https://attack.mitre.org/techniques/T1098/
 
-## Scenario 2 — Threat Intelligence Enrichment
+**Expected workflow:** Wazuh collects account-related telemetry,
+evaluates the correlation rule, forwards a matching alert to WF01,
+and registers the resulting incident.
 
-Objective:
-Enrich an incident using external threat-intelligence services.
+**Validation status:** The custom rule is configured and its syntax
+was validated. A complete scenario-specific Wazuh-to-n8n execution
+trace is not present in the currently retained evidence inventory.
+Do not claim full end-to-end validation until that evidence is located.
 
-Components:
-- n8n WF02
-- AlienVault OTX
-- VirusTotal API
+## Scenario 2 — Unix Shell Detection
 
-Expected flow:
-1. WF02 receives an incident.
-2. The workflow extracts available indicators.
-3. It queries the corresponding enrichment provider.
-4. It normalizes the returned information.
-5. It records enrichment status and uncertainty.
+**Objective:** Validate detection and forwarding of a Unix Shell-related
+security event.
 
-Validation status:
-OTX lookup tested with 8.8.8.8.
-VirusTotal synthetic hash returned 404.
-Successful VirusTotal report retrieval pending.
+**Components:** Wazuh Agent, Wazuh Manager, rule 100201, n8n WF01,
+SOAR_Incident_Register.
 
-Important:
-A successful lookup does not prove that an indicator is malicious.
+**MITRE ATT&CK:**
+- T1059.004 — Command and Scripting Interpreter: Unix Shell.
+- Tactic: Execution.
+- https://attack.mitre.org/techniques/T1059/004/
 
-## Scenario 3 — Critical Incident and Human Approval
+**Validation performed:**
+1. A controlled synthetic marker was written to the monitored lab log.
+2. Wazuh Agent collected the event.
+3. Wazuh Manager generated an alert matching rule 100201.
+4. The custom-n8n integration forwarded the alert (HTTP 200).
+5. WF01 processed the alert and registered the incident.
 
-Objective:
-Validate analyst review before any response decision.
+Evidence:
+- Alert ID: 1798149066.238988.
+- Rule: 100201.
+- Integration HTTP response: 200.
 
-Components:
-- Wazuh
-- n8n WF01
-- n8n WF02
-- n8n WF03
+**Status:** Synthetic telemetry detection and forwarding verified.
+This test did not execute an actual Unix shell behavior.
 
-Expected flow:
-1. A critical synthetic alert enters WF01.
-2. The incident is classified and enriched by WF02.
-3. WF02 sends the incident to WF03.
-4. WF03 requests analyst approval.
-5. The analyst selects APPROVE or REJECT.
-6. The workflow records the decision.
+## Scenario 3 — System Information Discovery Detection
 
-Validation status:
-WF02-to-WF03 handoff tested.
-APPROVE and REJECT paths tested.
-Response remains simulated; no real endpoint containment.
+**Objective:** Validate detection and forwarding of a
+System Information Discovery-related security event.
 
-## Outstanding Work
+**Components:** Wazuh Agent, Wazuh Manager, rule 100202, n8n WF01,
+SOAR_Incident_Register.
 
-- Collect and organize evidence for all three scenarios.
-- Complete successful VirusTotal report testing.
-- Add additional MITRE ATT&CK mappings where evidence supports them.
-- Complete BPMN pattern documentation.
-- Deploy and execute Tracecat AI workflow.
-- Integrate TheHive.
+**MITRE ATT&CK:**
+- T1082 — System Information Discovery.
+- Tactic: Discovery.
+- https://attack.mitre.org/techniques/T1082/
+
+**Validation performed:**
+1. A controlled synthetic marker was written to the monitored lab log.
+2. Wazuh Agent collected the event.
+3. Wazuh Manager generated an alert matching rule 100202.
+4. The custom-n8n integration forwarded the alert.
+5. WF01 executed successfully and inserted incidents into the register.
+
+Evidence:
+- Alert IDs include 1798149437.251734 and 1798150451.258005.
+- WF01 executions #1042–#1048 succeeded.
+- Integration HTTP 200 was confirmed for earlier scenario runs.
+
+**Status:** Synthetic telemetry detection and forwarding verified.
+This test did not execute actual system-discovery behavior.
+
+## Shared Enrichment, AI Analysis and Response Validation
+
+### Threat Intelligence
+
+- WF02 integrates AlienVault OTX and VirusTotal.
+- OTX lookup tested.
+- Successful VirusTotal report retrieval verified in execution #907.
+- Enrichment is contextual evidence, not proof that an indicator
+  is malicious.
+
+### Tracecat AI Analysis
+
+- WF04 uses Tracecat with local Ollama and Qwen 2.5 1.5B.
+- Input validation and structured AI output validation passed.
+- Human review is required.
+- Automatic response is disabled.
+
+### Human Approval and Incident Tracking
+
+The integrated WF02 → Tracecat WF04 → WF02 → WF03 handoff was tested.
+WF03 APPROVE and REJECT paths were tested. The response audit and
+final Update row(s) operation update SOAR_Incident_Register.
+
+The response remains simulated; no actual endpoint containment
+is performed.
+
+These cross-workflow tests establish the orchestration and approval
+capabilities. They should not be represented as proof that every
+synthetic detection scenario individually traversed the entire
+detection-to-response chain.
+
+## Remaining Validation
+
+- Reconcile or obtain complete Scenario 1 execution evidence.
+- Organize the existing alert IDs, n8n execution records and screenshots.
+- Record the distinction between synthetic telemetry and actual
+  endpoint behavior in the final report.

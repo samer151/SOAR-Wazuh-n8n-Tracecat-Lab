@@ -6,7 +6,7 @@ A defensive Security Operations and Incident Response lab integrating Wazuh, n8n
 
 Architecture:
 
-Wazuh Agent → Wazuh Manager → n8n → Threat Intelligence → Analyst Approval → Audit
+Wazuh Agent → Wazuh Manager → n8n WF01 → n8n WF02 → Tracecat WF04 → n8n WF02 → n8n WF03 → Analyst Approval → Incident Register / Audit
 
 ## Components and Status
 
@@ -20,8 +20,8 @@ Wazuh Agent → Wazuh Manager → n8n → Threat Intelligence → Analyst Approv
 | WF03 — Incident Response and Approval | Tested |
 | OTX integration | Tested |
 | VirusTotal report lookup | Tested |
-| TheHive integration | Pending |
-| Tracecat deployment and real AI execution | Pending |
+| Incident management | n8n SOAR_Incident_Register implemented; TheHive not configured; equivalence needs instructor acceptance |
+| Tracecat WF04 AI analysis and integration | Implemented and tested |
 
 ## Workflows
 
@@ -29,7 +29,7 @@ Wazuh Agent → Wazuh Manager → n8n → Threat Intelligence → Analyst Approv
 Receives, normalizes, and classifies Wazuh alerts. Prepares incident and notification data.
 
 ### WF02 — Incident Enrichment
-Uses OTX for IP enrichment and VirusTotal for file-hash report retrieval. Sends the resulting incident to WF03.
+Uses OTX for IP enrichment and VirusTotal for file-hash report retrieval. The enriched incident is sent to Tracecat WF04; the returned assessment is passed onward to WF03.
 
 Limitation: when both an IP and hash are supplied, the current routing processes the IP branch rather than both.
 
@@ -52,10 +52,10 @@ See [BPMN-PATTERNS.md](BPMN-PATTERNS.md).
 
 ## Lab Scenarios
 
-Three synthetic defensive scenarios are documented in [LAB-SCENARIOS.md](LAB-SCENARIOS.md):
+Three security scenarios and their current validation status are documented in [LAB-SCENARIOS.md](LAB-SCENARIOS.md). Scenario 2 and 3 use synthetic telemetry markers.
 - Account and privilege activity.
 - Threat-intelligence enrichment.
-- Critical incident and human approval.
+- System Information Discovery detection (synthetic marker; rule 100202).
 
 Synthetic tests demonstrate workflow behavior; they do not prove detection of real malicious activity.
 
@@ -63,7 +63,7 @@ Synthetic tests demonstrate workflow behavior; they do not prove detection of re
 
 The `tracecat-workflow/` directory contains the workflow contract, AI prompt, integration specification, test data, and validator.
 
-Specification and local validation are complete. Deployment and real AI execution remain pending. AI analysis is advisory and requires analyst review.
+Tracecat is deployed and WF04 is published and tested with local Ollama/Qwen. Its automated handoff through WF02 and WF03 has been tested. AI analysis is advisory and requires analyst review.
 
 ## Evidence
 
@@ -91,9 +91,9 @@ The example Compose file is a sanitized template, not a replacement for the loca
 
 ## Remaining Work
 
-- Deploy Tracecat and execute the AI workflow.
-- Complete TheHive integration.
-- Validate all three isolated lab scenarios.
+- Add the native Tracecat workflow export and dedicated execution evidence if required.
+- Confirm instructor acceptance of SOAR_Incident_Register as the incident-management equivalent.
+- Reconcile the complete Scenario 1 execution evidence and document scenario-specific validation boundaries.
 - Add further MITRE ATT&CK mappings.
 - Complete the academic report and presentation.
 

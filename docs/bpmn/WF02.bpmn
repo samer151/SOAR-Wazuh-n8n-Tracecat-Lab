@@ -1,0 +1,440 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:definitions xmlns:ns0="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:ns1="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:ns2="http://www.omg.org/spec/DD/20100524/DC" xmlns:ns3="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_WF02" targetNamespace="https://samer151.github.io/soar/bpmn">
+  <ns0:process id="Process_WF02" name="WF02 — Incident Enrichment and Tracecat Handoff" isExecutable="false">
+    <ns0:documentation>Generated from the current n8n workflow export. IF nodes are exclusive gateways. Alternative branch joins are exclusive gateways. Context and response joins are parallel gateways where both inputs are required. Wait events and the analyst User Task are represented explicitly in WF03.</ns0:documentation>
+    <ns0:startEvent id="N_WF02_1" name="Webhook">
+      <ns0:messageEventDefinition id="Message_N_WF02_1" />
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.webhook. Original node: Webhook.</ns0:documentation>
+      <ns0:outgoing>Flow_WF02_1</ns0:outgoing>
+    </ns0:startEvent>
+    <ns0:task id="N_WF02_2" name="Extract Indicators">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.set. Original node: Extract Indicators.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_1</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_29</ns0:outgoing>
+    </ns0:task>
+    <ns0:exclusiveGateway id="N_WF02_3" name="Indicator Available?" gatewayDirection="Diverging">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.if. Original node: Indicator Available?. Exclusive Gateway pattern: conditional IF routing.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_30</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_5</ns0:outgoing>
+      <ns0:outgoing>Flow_WF02_6</ns0:outgoing>
+    </ns0:exclusiveGateway>
+    <ns0:serviceTask id="N_WF02_4" name="OTX Threat Intelligence Lookup">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.httpRequest. Original node: OTX Threat Intelligence Lookup.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_10</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_7</ns0:outgoing>
+    </ns0:serviceTask>
+    <ns0:exclusiveGateway id="N_WF02_5" name="Hash Available?" gatewayDirection="Diverging">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.if. Original node: Hash Available?. Exclusive Gateway pattern: conditional IF routing.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_11</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_8</ns0:outgoing>
+      <ns0:outgoing>Flow_WF02_9</ns0:outgoing>
+    </ns0:exclusiveGateway>
+    <ns0:exclusiveGateway id="N_WF02_6" name="IP Available?" gatewayDirection="Diverging">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.if. Original node: IP Available?. Exclusive Gateway pattern: conditional IF routing.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_5</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_10</ns0:outgoing>
+      <ns0:outgoing>Flow_WF02_11</ns0:outgoing>
+    </ns0:exclusiveGateway>
+    <ns0:serviceTask id="N_WF02_7" name="VirusTotal Hash Lookup">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.httpRequest. Original node: VirusTotal Hash Lookup.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_8</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_12</ns0:outgoing>
+    </ns0:serviceTask>
+    <ns0:task id="N_WF02_8" name="Normalize VirusTotal Result">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.set. Original node: Normalize VirusTotal Result.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_23</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_15</ns0:outgoing>
+    </ns0:task>
+    <ns0:task id="N_WF02_9" name="Normalize OTX Result">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.set. Original node: Normalize OTX Result.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_22</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_14</ns0:outgoing>
+    </ns0:task>
+    <ns0:task id="N_WF02_10" name="No Indicator Found">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.set. Original node: No Indicator Found.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_6</ns0:incoming>
+      <ns0:incoming>Flow_WF02_9</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_13</ns0:outgoing>
+    </ns0:task>
+    <ns0:exclusiveGateway id="N_WF02_11" name="Merge Enrichment Results" gatewayDirection="Converging">
+      <ns0:documentation>Converging exclusive gateway representing the mutually exclusive upstream conditional branches. Corresponds to the original n8n Merge node. BPMN represents control-flow convergence; the n8n node handles data aggregation.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_13</ns0:incoming>
+      <ns0:incoming>Flow_WF02_14</ns0:incoming>
+      <ns0:incoming>Flow_WF02_15</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_16</ns0:outgoing>
+    </ns0:exclusiveGateway>
+    <ns0:task id="N_WF02_12" name="Merge Enrichment Results1">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.set. Original node: Merge Enrichment Results1.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_16</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_17</ns0:outgoing>
+    </ns0:task>
+    <ns0:exclusiveGateway id="N_WF02_13" name="Threat Indicators Found?" gatewayDirection="Diverging">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.if. Original node: Threat Indicators Found?. Exclusive Gateway pattern: conditional IF routing.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_17</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_18</ns0:outgoing>
+      <ns0:outgoing>Flow_WF02_19</ns0:outgoing>
+    </ns0:exclusiveGateway>
+    <ns0:task id="N_WF02_14" name="Prepare Enriched Incident">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.set. Original node: Prepare Enriched Incident.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_18</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_20</ns0:outgoing>
+    </ns0:task>
+    <ns0:task id="N_WF02_15" name="Prepare No-Threat-Data Incident">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.set. Original node: Prepare No-Threat-Data Incident.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_19</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_21</ns0:outgoing>
+    </ns0:task>
+    <ns0:exclusiveGateway id="N_WF02_16" name="Merge Incident Outcomes" gatewayDirection="Converging">
+      <ns0:documentation>Converging exclusive gateway representing the mutually exclusive upstream conditional branches. Corresponds to the original n8n Merge node. BPMN represents control-flow convergence; the n8n node handles data aggregation.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_20</ns0:incoming>
+      <ns0:incoming>Flow_WF02_21</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_33</ns0:outgoing>
+    </ns0:exclusiveGateway>
+    <ns0:parallelGateway id="N_WF02_17" name="Restore Incident Context" gatewayDirection="Converging">
+      <ns0:documentation>n8n Merge node v3.3; mode=combine, combineBy=combineByPosition. Combines the connected input data streams by item position. Represented as a parallel join in this BPMN diagram.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_7</ns0:incoming>
+      <ns0:incoming>Flow_WF02_31</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_22</ns0:outgoing>
+    </ns0:parallelGateway>
+    <ns0:parallelGateway id="N_WF02_18" name="Restore VT Incident Context" gatewayDirection="Converging">
+      <ns0:documentation>n8n Merge node v3.3; mode=combine, combineBy=combineByPosition. Combines the connected input data streams by item position. Represented as a parallel join in this BPMN diagram.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_12</ns0:incoming>
+      <ns0:incoming>Flow_WF02_32</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_23</ns0:outgoing>
+    </ns0:parallelGateway>
+    <ns0:serviceTask id="N_WF02_19" name="Send Incident to WF04">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.httpRequest. Original node: Send Incident to WF04.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_35</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_26</ns0:outgoing>
+    </ns0:serviceTask>
+    <ns0:parallelGateway id="N_WF02_20" name="Merge Incident + AI Assessment" gatewayDirection="Converging">
+      <ns0:documentation>n8n Merge node v3.3; mode=combine, combineBy=combineByPosition. Combines the connected input data streams by item position. Represented as a parallel join in this BPMN diagram.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_26</ns0:incoming>
+      <ns0:incoming>Flow_WF02_34</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_27</ns0:outgoing>
+    </ns0:parallelGateway>
+    <ns0:exclusiveGateway id="N_WF02_21" name="If" gatewayDirection="Converging">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.if. Original node: If. Exclusive Gateway pattern: conditional IF routing.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_27</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_28</ns0:outgoing>
+    </ns0:exclusiveGateway>
+    <ns0:serviceTask id="N_WF02_22" name="send to wf3">
+      <ns0:documentation>Implemented n8n node type: n8n-nodes-base.httpRequest. Original node: send to wf3.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_28</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_36</ns0:outgoing>
+    </ns0:serviceTask>
+    <ns0:parallelGateway id="Fork_WF02_N_WF02_2" name="Parallel routing" gatewayDirection="Diverging">
+      <ns0:documentation>Parallel Gateway representing multiple outgoing n8n connections.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_29</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_30</ns0:outgoing>
+      <ns0:outgoing>Flow_WF02_31</ns0:outgoing>
+      <ns0:outgoing>Flow_WF02_32</ns0:outgoing>
+    </ns0:parallelGateway>
+    <ns0:parallelGateway id="Fork_WF02_N_WF02_16" name="Parallel routing" gatewayDirection="Diverging">
+      <ns0:documentation>Parallel Gateway representing multiple outgoing n8n connections.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_33</ns0:incoming>
+      <ns0:outgoing>Flow_WF02_34</ns0:outgoing>
+      <ns0:outgoing>Flow_WF02_35</ns0:outgoing>
+    </ns0:parallelGateway>
+    <ns0:endEvent id="End_WF02_N_WF02_22" name="Workflow completed">
+      <ns0:documentation>End of this workflow path.</ns0:documentation>
+      <ns0:incoming>Flow_WF02_36</ns0:incoming>
+    </ns0:endEvent>
+    <ns0:sequenceFlow id="Flow_WF02_1" sourceRef="N_WF02_1" targetRef="N_WF02_2" />
+    <ns0:sequenceFlow id="Flow_WF02_5" sourceRef="N_WF02_3" targetRef="N_WF02_6" name="TRUE" />
+    <ns0:sequenceFlow id="Flow_WF02_6" sourceRef="N_WF02_3" targetRef="N_WF02_10" name="FALSE" />
+    <ns0:sequenceFlow id="Flow_WF02_7" sourceRef="N_WF02_4" targetRef="N_WF02_17" />
+    <ns0:sequenceFlow id="Flow_WF02_8" sourceRef="N_WF02_5" targetRef="N_WF02_7" name="TRUE" />
+    <ns0:sequenceFlow id="Flow_WF02_9" sourceRef="N_WF02_5" targetRef="N_WF02_10" name="FALSE" />
+    <ns0:sequenceFlow id="Flow_WF02_10" sourceRef="N_WF02_6" targetRef="N_WF02_4" name="TRUE" />
+    <ns0:sequenceFlow id="Flow_WF02_11" sourceRef="N_WF02_6" targetRef="N_WF02_5" name="FALSE" />
+    <ns0:sequenceFlow id="Flow_WF02_12" sourceRef="N_WF02_7" targetRef="N_WF02_18" />
+    <ns0:sequenceFlow id="Flow_WF02_13" sourceRef="N_WF02_10" targetRef="N_WF02_11" />
+    <ns0:sequenceFlow id="Flow_WF02_14" sourceRef="N_WF02_9" targetRef="N_WF02_11" />
+    <ns0:sequenceFlow id="Flow_WF02_15" sourceRef="N_WF02_8" targetRef="N_WF02_11" />
+    <ns0:sequenceFlow id="Flow_WF02_16" sourceRef="N_WF02_11" targetRef="N_WF02_12" />
+    <ns0:sequenceFlow id="Flow_WF02_17" sourceRef="N_WF02_12" targetRef="N_WF02_13" />
+    <ns0:sequenceFlow id="Flow_WF02_18" sourceRef="N_WF02_13" targetRef="N_WF02_14" name="TRUE" />
+    <ns0:sequenceFlow id="Flow_WF02_19" sourceRef="N_WF02_13" targetRef="N_WF02_15" name="FALSE" />
+    <ns0:sequenceFlow id="Flow_WF02_20" sourceRef="N_WF02_14" targetRef="N_WF02_16" />
+    <ns0:sequenceFlow id="Flow_WF02_21" sourceRef="N_WF02_15" targetRef="N_WF02_16" />
+    <ns0:sequenceFlow id="Flow_WF02_22" sourceRef="N_WF02_17" targetRef="N_WF02_9" />
+    <ns0:sequenceFlow id="Flow_WF02_23" sourceRef="N_WF02_18" targetRef="N_WF02_8" />
+    <ns0:sequenceFlow id="Flow_WF02_26" sourceRef="N_WF02_19" targetRef="N_WF02_20" />
+    <ns0:sequenceFlow id="Flow_WF02_27" sourceRef="N_WF02_20" targetRef="N_WF02_21" />
+    <ns0:sequenceFlow id="Flow_WF02_28" sourceRef="N_WF02_21" targetRef="N_WF02_22" name="TRUE" />
+    <ns0:sequenceFlow id="Flow_WF02_29" sourceRef="N_WF02_2" targetRef="Fork_WF02_N_WF02_2" />
+    <ns0:sequenceFlow id="Flow_WF02_30" sourceRef="Fork_WF02_N_WF02_2" targetRef="N_WF02_3" />
+    <ns0:sequenceFlow id="Flow_WF02_31" sourceRef="Fork_WF02_N_WF02_2" targetRef="N_WF02_17" />
+    <ns0:sequenceFlow id="Flow_WF02_32" sourceRef="Fork_WF02_N_WF02_2" targetRef="N_WF02_18" />
+    <ns0:sequenceFlow id="Flow_WF02_33" sourceRef="N_WF02_16" targetRef="Fork_WF02_N_WF02_16" />
+    <ns0:sequenceFlow id="Flow_WF02_34" sourceRef="Fork_WF02_N_WF02_16" targetRef="N_WF02_20" />
+    <ns0:sequenceFlow id="Flow_WF02_35" sourceRef="Fork_WF02_N_WF02_16" targetRef="N_WF02_19" />
+    <ns0:sequenceFlow id="Flow_WF02_36" sourceRef="N_WF02_22" targetRef="End_WF02_N_WF02_22" />
+  </ns0:process>
+  <ns1:BPMNDiagram id="Diagram_WF02">
+    <ns1:BPMNPlane id="Plane_WF02" bpmnElement="Process_WF02">
+      <ns1:BPMNShape id="Shape_N_WF02_1" bpmnElement="N_WF02_1">
+        <ns2:Bounds x="300" y="100" width="36" height="36" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_2" bpmnElement="N_WF02_2">
+        <ns2:Bounds x="300" y="255" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_3" bpmnElement="N_WF02_3">
+        <ns2:Bounds x="300" y="565" width="50" height="50" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_4" bpmnElement="N_WF02_4">
+        <ns2:Bounds x="200" y="875" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_5" bpmnElement="N_WF02_5">
+        <ns2:Bounds x="400" y="875" width="50" height="50" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_6" bpmnElement="N_WF02_6">
+        <ns2:Bounds x="300" y="720" width="50" height="50" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_7" bpmnElement="N_WF02_7">
+        <ns2:Bounds x="300" y="1030" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_8" bpmnElement="N_WF02_8">
+        <ns2:Bounds x="300" y="1340" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_9" bpmnElement="N_WF02_9">
+        <ns2:Bounds x="200" y="1185" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_10" bpmnElement="N_WF02_10">
+        <ns2:Bounds x="500" y="1030" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_11" bpmnElement="N_WF02_11">
+        <ns2:Bounds x="300" y="1495" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_12" bpmnElement="N_WF02_12">
+        <ns2:Bounds x="300" y="1650" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_13" bpmnElement="N_WF02_13">
+        <ns2:Bounds x="300" y="1805" width="50" height="50" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_14" bpmnElement="N_WF02_14">
+        <ns2:Bounds x="200" y="1960" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_15" bpmnElement="N_WF02_15">
+        <ns2:Bounds x="400" y="1960" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_16" bpmnElement="N_WF02_16">
+        <ns2:Bounds x="300" y="2115" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_17" bpmnElement="N_WF02_17">
+        <ns2:Bounds x="100" y="1030" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_18" bpmnElement="N_WF02_18">
+        <ns2:Bounds x="400" y="1185" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_19" bpmnElement="N_WF02_19">
+        <ns2:Bounds x="300" y="2425" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_20" bpmnElement="N_WF02_20">
+        <ns2:Bounds x="300" y="2580" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_21" bpmnElement="N_WF02_21">
+        <ns2:Bounds x="300" y="2735" width="50" height="50" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_N_WF02_22" bpmnElement="N_WF02_22">
+        <ns2:Bounds x="300" y="2890" width="170" height="80" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_Fork_WF02_N_WF02_2" bpmnElement="Fork_WF02_N_WF02_2">
+        <ns2:Bounds x="300" y="410" width="50" height="50" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_Fork_WF02_N_WF02_16" bpmnElement="Fork_WF02_N_WF02_16">
+        <ns2:Bounds x="300" y="2270" width="50" height="50" />
+      </ns1:BPMNShape>
+      <ns1:BPMNShape id="Shape_End_WF02_N_WF02_22" bpmnElement="End_WF02_N_WF02_22">
+        <ns2:Bounds x="300" y="3045" width="36" height="36" />
+      </ns1:BPMNShape>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_1" bpmnElement="Flow_WF02_1">
+        <ns3:waypoint x="318" y="136" />
+        <ns3:waypoint x="318" y="196" />
+        <ns3:waypoint x="385" y="196" />
+        <ns3:waypoint x="385" y="255" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_5" bpmnElement="Flow_WF02_5">
+        <ns3:waypoint x="325" y="615" />
+        <ns3:waypoint x="325" y="668" />
+        <ns3:waypoint x="325" y="668" />
+        <ns3:waypoint x="325" y="720" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_6" bpmnElement="Flow_WF02_6">
+        <ns3:waypoint x="325" y="615" />
+        <ns3:waypoint x="325" y="822" />
+        <ns3:waypoint x="585" y="822" />
+        <ns3:waypoint x="585" y="1030" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_7" bpmnElement="Flow_WF02_7">
+        <ns3:waypoint x="285" y="955" />
+        <ns3:waypoint x="285" y="992" />
+        <ns3:waypoint x="185" y="992" />
+        <ns3:waypoint x="185" y="1030" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_8" bpmnElement="Flow_WF02_8">
+        <ns3:waypoint x="425" y="925" />
+        <ns3:waypoint x="425" y="978" />
+        <ns3:waypoint x="385" y="978" />
+        <ns3:waypoint x="385" y="1030" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_9" bpmnElement="Flow_WF02_9">
+        <ns3:waypoint x="425" y="925" />
+        <ns3:waypoint x="425" y="978" />
+        <ns3:waypoint x="585" y="978" />
+        <ns3:waypoint x="585" y="1030" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_10" bpmnElement="Flow_WF02_10">
+        <ns3:waypoint x="325" y="770" />
+        <ns3:waypoint x="325" y="822" />
+        <ns3:waypoint x="285" y="822" />
+        <ns3:waypoint x="285" y="875" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_11" bpmnElement="Flow_WF02_11">
+        <ns3:waypoint x="325" y="770" />
+        <ns3:waypoint x="325" y="822" />
+        <ns3:waypoint x="425" y="822" />
+        <ns3:waypoint x="425" y="875" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_12" bpmnElement="Flow_WF02_12">
+        <ns3:waypoint x="385" y="1110" />
+        <ns3:waypoint x="385" y="1148" />
+        <ns3:waypoint x="485" y="1148" />
+        <ns3:waypoint x="485" y="1185" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_13" bpmnElement="Flow_WF02_13">
+        <ns3:waypoint x="585" y="1110" />
+        <ns3:waypoint x="585" y="1302" />
+        <ns3:waypoint x="385" y="1302" />
+        <ns3:waypoint x="385" y="1495" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_14" bpmnElement="Flow_WF02_14">
+        <ns3:waypoint x="285" y="1265" />
+        <ns3:waypoint x="285" y="1380" />
+        <ns3:waypoint x="385" y="1380" />
+        <ns3:waypoint x="385" y="1495" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_15" bpmnElement="Flow_WF02_15">
+        <ns3:waypoint x="385" y="1420" />
+        <ns3:waypoint x="385" y="1458" />
+        <ns3:waypoint x="385" y="1458" />
+        <ns3:waypoint x="385" y="1495" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_16" bpmnElement="Flow_WF02_16">
+        <ns3:waypoint x="385" y="1575" />
+        <ns3:waypoint x="385" y="1612" />
+        <ns3:waypoint x="385" y="1612" />
+        <ns3:waypoint x="385" y="1650" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_17" bpmnElement="Flow_WF02_17">
+        <ns3:waypoint x="385" y="1730" />
+        <ns3:waypoint x="385" y="1768" />
+        <ns3:waypoint x="325" y="1768" />
+        <ns3:waypoint x="325" y="1805" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_18" bpmnElement="Flow_WF02_18">
+        <ns3:waypoint x="325" y="1855" />
+        <ns3:waypoint x="325" y="1908" />
+        <ns3:waypoint x="285" y="1908" />
+        <ns3:waypoint x="285" y="1960" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_19" bpmnElement="Flow_WF02_19">
+        <ns3:waypoint x="325" y="1855" />
+        <ns3:waypoint x="325" y="1908" />
+        <ns3:waypoint x="485" y="1908" />
+        <ns3:waypoint x="485" y="1960" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_20" bpmnElement="Flow_WF02_20">
+        <ns3:waypoint x="285" y="2040" />
+        <ns3:waypoint x="285" y="2078" />
+        <ns3:waypoint x="385" y="2078" />
+        <ns3:waypoint x="385" y="2115" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_21" bpmnElement="Flow_WF02_21">
+        <ns3:waypoint x="485" y="2040" />
+        <ns3:waypoint x="485" y="2078" />
+        <ns3:waypoint x="385" y="2078" />
+        <ns3:waypoint x="385" y="2115" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_22" bpmnElement="Flow_WF02_22">
+        <ns3:waypoint x="185" y="1110" />
+        <ns3:waypoint x="185" y="1148" />
+        <ns3:waypoint x="285" y="1148" />
+        <ns3:waypoint x="285" y="1185" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_23" bpmnElement="Flow_WF02_23">
+        <ns3:waypoint x="485" y="1265" />
+        <ns3:waypoint x="485" y="1302" />
+        <ns3:waypoint x="385" y="1302" />
+        <ns3:waypoint x="385" y="1340" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_26" bpmnElement="Flow_WF02_26">
+        <ns3:waypoint x="385" y="2505" />
+        <ns3:waypoint x="385" y="2542" />
+        <ns3:waypoint x="385" y="2542" />
+        <ns3:waypoint x="385" y="2580" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_27" bpmnElement="Flow_WF02_27">
+        <ns3:waypoint x="385" y="2660" />
+        <ns3:waypoint x="385" y="2698" />
+        <ns3:waypoint x="325" y="2698" />
+        <ns3:waypoint x="325" y="2735" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_28" bpmnElement="Flow_WF02_28">
+        <ns3:waypoint x="325" y="2785" />
+        <ns3:waypoint x="325" y="2838" />
+        <ns3:waypoint x="385" y="2838" />
+        <ns3:waypoint x="385" y="2890" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_29" bpmnElement="Flow_WF02_29">
+        <ns3:waypoint x="385" y="335" />
+        <ns3:waypoint x="385" y="372" />
+        <ns3:waypoint x="325" y="372" />
+        <ns3:waypoint x="325" y="410" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_30" bpmnElement="Flow_WF02_30">
+        <ns3:waypoint x="325" y="460" />
+        <ns3:waypoint x="325" y="512" />
+        <ns3:waypoint x="325" y="512" />
+        <ns3:waypoint x="325" y="565" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_31" bpmnElement="Flow_WF02_31">
+        <ns3:waypoint x="325" y="460" />
+        <ns3:waypoint x="325" y="745" />
+        <ns3:waypoint x="185" y="745" />
+        <ns3:waypoint x="185" y="1030" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_32" bpmnElement="Flow_WF02_32">
+        <ns3:waypoint x="325" y="460" />
+        <ns3:waypoint x="325" y="822" />
+        <ns3:waypoint x="485" y="822" />
+        <ns3:waypoint x="485" y="1185" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_33" bpmnElement="Flow_WF02_33">
+        <ns3:waypoint x="385" y="2195" />
+        <ns3:waypoint x="385" y="2232" />
+        <ns3:waypoint x="325" y="2232" />
+        <ns3:waypoint x="325" y="2270" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_34" bpmnElement="Flow_WF02_34">
+        <ns3:waypoint x="325" y="2320" />
+        <ns3:waypoint x="325" y="2450" />
+        <ns3:waypoint x="385" y="2450" />
+        <ns3:waypoint x="385" y="2580" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_35" bpmnElement="Flow_WF02_35">
+        <ns3:waypoint x="325" y="2320" />
+        <ns3:waypoint x="325" y="2372" />
+        <ns3:waypoint x="385" y="2372" />
+        <ns3:waypoint x="385" y="2425" />
+      </ns1:BPMNEdge>
+      <ns1:BPMNEdge id="Edge_Flow_WF02_36" bpmnElement="Flow_WF02_36">
+        <ns3:waypoint x="385" y="2970" />
+        <ns3:waypoint x="385" y="3008" />
+        <ns3:waypoint x="318" y="3008" />
+        <ns3:waypoint x="318" y="3045" />
+      </ns1:BPMNEdge>
+    </ns1:BPMNPlane>
+  </ns1:BPMNDiagram>
+</ns0:definitions>
